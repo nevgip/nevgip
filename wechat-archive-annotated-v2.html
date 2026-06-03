@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企微会话存档 - 吾悦广场企业微信系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        /* 页面容器 */
+        .page-wrapper {
+            padding: 16px 20px;
+        }
+
+        /* 顶部检索方式Tab */
+        .search-type-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 16px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 8px;
+            width: fit-content;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: visible;
+        }
+
+        .search-type-btn {
+            padding: 8px 20px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #000;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .search-type-btn:not(:last-child) {
+            border-right: none;
+        }
+
+        .search-type-btn:hover {
+            background: #f5f5f5;
+        }
+
+        .search-type-btn.active {
+            background: #f5f5f5;
+            border-color: #d9d9d9;
+            font-weight: 500;
+        }
+
+        /* 全局模块切换Tab */
+        .module-nav-bar {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding: 0 8px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .module-nav-btn {
+            padding: 10px 24px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            color: #8c8c8c;
+            font-weight: 400;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .module-nav-btn:hover {
+            color: #262626;
+        }
+
+        .module-nav-btn.active {
+            color: #262626;
+            font-weight: 600;
+        }
+
+        .module-nav-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #1890ff;
+            border-radius: 2px 2px 0 0;
+        }
+
+        /* 主内容区 - 四栏布局 */
+        .main-content {
+            display: flex;
+            gap: 12px;
+            height: calc(100vh - 120px);
+        }
+
+        /* 通用面板样式 */
+        .panel {
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #d9d9d9;
+            overflow: visible;
+        }
+
+        /* ==================== 左侧检索面板 ==================== */
+        .left-panel {
+            width: 200px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: visible;
+        }
+
+        .panel-section {
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* 下拉选择框 */
+        .select-wrapper {
+            margin-bottom: 12px;
+        }
+
+        .select-wrapper:last-child {
+            margin-bottom: 0;
+        }
+
+        .custom-select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #bfbfbf;
+            background: #fff;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238c8c8c' d='M2 4l4 4 4-4'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        .custom-select:focus {
+            border-color: #1890ff;
+            outline: none;
+        }
+
+        /* 搜索输入框 */
+        .search-box {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .search-input::placeholder {
+            color: #bfbfbf;
+        }
+
+        .search-input:focus {
+            border-color: #1890ff;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #bfbfbf;
+            font-size: 14px;
+        }
+
+        /* 人员列表 */
+        .person-list {
+            padding: 0;
+        }
+
+        .person-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+
+        .person-item:last-child {
+            border-bottom: none;
+        }
+
+        .person-item:hover {
+            background: #fafafa;
+        }
+
+        .person-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #d9d9d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+            color: #8c8c8c;
+            font-size: 12px;
+        }
+
+        .person-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .person-name {
+            font-size: 14px;
+            color: #000;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .person-account {
+            font-size: 12px;
+            color: #8c8c8c;
+            margin-top: 2px;
+        }
+
+        /* ==================== 中间联系人列表 ==================== */
+        .middle-panel {
+            width: 240px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* 二级Tab */
+        .sub-tabs {
+            display: flex;
+            justify-content: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+            gap: 24px;
+        }
+
+        .sub-tab {
+            font-size: 14px;
+            color: #000;
+            cursor: pointer;
+            padding-bottom: 8px;
+            position: relative;
+        }
+
+        .sub-tab:hover {
+            color: #1890ff;
+        }
+
+        .sub-tab.active {
+            color: #1890ff;
+        }
+
+        .sub-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #1890ff;
+        }
+
+        .contact-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 12px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+
+        .contact-item:hover {
+            background: #fafafa;
+        }
+
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #d9d9d9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+            color: #8c8c8c;
+            font-size: 12px;
+            background: #f5f5f5;
+        }
+
+        .contact-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .contact-name {
+            font-size: 14px;
+            color: #000;
+        }
+
+        .contact-date {
+            font-size: 12px;
+            color: #8c8c8c;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+
+        /* ==================== 右侧聊天内容 ==================== */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* 聊天工具栏 */
+        .chat-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            position: relative;
+            overflow: visible;
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: 8px;
+        }
+
+        .toolbar-btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #000;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .toolbar-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .keyword-search {
+            position: relative;
+        }
+
+        .keyword-input {
+            padding: 6px 12px 6px 36px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+            outline: none;
+        }
+
+        .keyword-input::placeholder {
+            color: #bfbfbf;
+        }
+
+        .keyword-input:focus {
+            border-color: #1890ff;
+        }
+
+        .keyword-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #bfbfbf;
+            font-size: 14px;
+        }
+
+        .export-btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #000;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        /* 聊天消息区域 */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            background: #fff;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* 消息样式 - 统一灰色矩形气泡 */
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message.sent {
+            align-items: flex-end;
+        }
+
+        .message.received {
+            align-items: flex-start;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .message.sent .message-header {
+            flex-direction: row-reverse;
+        }
+
+        .message-sender {
+            font-size: 14px;
+            color: #000;
+            margin: 0 8px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #8c8c8c;
+        }
+
+        .message-bubble {
+            max-width: 60%;
+            padding: 10px 14px;
+            background: #f5f5f5;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #000;
+            word-wrap: break-word;
+        }
+
+        /* 图片消息 */
+        .message-image {
+            max-width: 200px;
+            max-height: 200px;
+            background: #f5f5f5;
+            border: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .image-placeholder {
+            width: 120px;
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bfbfbf;
+            font-size: 12px;
+        }
+
+        /* 图片占位符X符号 */
+        .image-placeholder::before,
+        .image-placeholder::after {
+            content: '';
+            position: absolute;
+            background: #d9d9d9;
+        }
+
+        .image-placeholder::before {
+            width: 60px;
+            height: 1px;
+            transform: rotate(45deg);
+        }
+
+        .image-placeholder::after {
+            width: 60px;
+            height: 1px;
+            transform: rotate(-45deg);
+        }
+
+        .image-placeholder span {
+            display: none;
+        }
+
+        /* ==================== 敏感词管理模块 ==================== */
+        .sensitive-word-module {
+            display: none;
+        }
+
+        .sensitive-word-module.active {
+            display: block;
+        }
+
+        .chat-archive-module {
+            display: none;
+        }
+
+        .chat-archive-module.active {
+            display: block;
+        }
+
+        /* 敏感词管理Tab */
+        .module-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 16px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 8px;
+            width: fit-content;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .module-tab {
+            padding: 8px 20px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #000;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .module-tab:not(:last-child) {
+            border-right: none;
+        }
+
+        .module-tab.active {
+            background: #f5f5f5;
+            border-color: #d9d9d9;
+            font-weight: 500;
+        }
+
+        /* 敏感词配置内容 */
+        .config-content,
+        .record-content {
+            background: #fff;
+            border-radius: 8px;
+            border: 1px solid #d9d9d9;
+            padding: 20px;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* 筛选区 */
+        .filter-section {
+            margin-bottom: 20px;
+            position: relative;
+            overflow: visible;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+        }
+
+        .filter-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: #000;
+            min-width: 70px;
+            text-align: right;
+        }
+
+        .filter-input {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            width: 200px;
+        }
+
+        .filter-input:focus {
+            border-color: #1890ff;
+        }
+
+        .filter-input::placeholder {
+            color: #bfbfbf;
+        }
+
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            min-width: 160px;
+            background: #fff;
+            cursor: pointer;
+        }
+
+        .date-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date-input {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            width: 140px;
+        }
+
+        .date-separator {
+            color: #8c8c8c;
+        }
+
+        .date-presets {
+            display: flex;
+            gap: 4px;
+        }
+
+        .date-preset {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 13px;
+            color: #000;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .date-preset:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .date-preset.active {
+            background: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .btn {
+            padding: 8px 20px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: #fff;
+            border: 1px solid #1890ff;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .btn-default {
+            background: #fff;
+            color: #000;
+            border: 1px solid #d9d9d9;
+        }
+
+        .btn-default:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-success {
+            background: #52c41a;
+            color: #fff;
+            border: 1px solid #52c41a;
+        }
+
+        .btn-success:hover {
+            background: #73d13d;
+            border-color: #73d13d;
+        }
+
+        /* 操作栏 */
+        .action-bar {
+            margin-bottom: 16px;
+        }
+
+        /* 统计信息 */
+        .stats-bar {
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #000;
+            position: relative;
+            overflow: visible;
+        }
+
+        .stats-bar strong {
+            color: #1890ff;
+            font-size: 16px;
+        }
+
+        /* 表格 */
+        .table-container {
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            overflow: visible;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table th {
+            background: #fafafa;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            color: #000;
+            border-bottom: 1px solid #e8e8e8;
+        }
+
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #595959;
+        }
+
+        .data-table tr:hover td {
+            background: #fafafa;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .tag-success {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .tag-warning {
+            background: #fffbe6;
+            color: #faad14;
+            border: 1px solid #ffe58f;
+        }
+
+        .action-link {
+            color: #1890ff;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: color 0.2s;
+        }
+
+        .action-link:hover {
+            color: #40a9ff;
+            text-decoration: underline;
+        }
+
+        .action-link.delete {
+            color: #ff4d4f;
+        }
+
+        .action-link.delete:hover {
+            color: #ff7875;
+        }
+
+        /* 分页 */
+        .pagination-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 16px;
+            gap: 8px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 4px;
+        }
+
+        .page-item {
+            min-width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            color: #595959;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .page-item:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .page-item.active {
+            background: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+
+        .page-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .page-size-select {
+            padding: 6px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* 子内容切换 */
+        .sub-content {
+            display: none;
+        }
+
+        .sub-content.active {
+            display: block;
+        }
+
+        /* ==================== 标注系统样式 ==================== */
+        .annotation-badge {
+            display: inline-block;
+            vertical-align: top;
+            background-color: rgb(250, 173, 20);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            line-height: 14px;
+            padding: 0px 4px;
+            border-radius: 2px;
+            cursor: pointer;
+            position: absolute;
+            top: -8px;
+            right: -4px;
+            z-index: 2147483647;
+            user-select: none;
+        }
+
+        .annotation-tooltip {
+            position: fixed;
+            background: #f0efef;
+            border-radius: 4px;
+            width: 450px;
+            max-height: 400px;
+            overflow-y: auto;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 9999;
+            display: none;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        .annotation-tooltip.active {
+            display: block;
+        }
+
+        .annotation-tooltip-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px 4px 0 0;
+            cursor: move;
+        }
+
+        .annotation-tooltip-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #262626;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .annotation-tooltip-badge {
+            display: inline-block;
+            background-color: rgb(250, 173, 20);
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            line-height: 14px;
+            padding: 0px 4px;
+            border-radius: 2px;
+        }
+
+        .annotation-tooltip-close {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #8c8c8c;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .annotation-tooltip-close:hover {
+            color: #262626;
+        }
+
+        .annotation-tooltip-content {
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #595959;
+        }
+
+        .annotation-tooltip-content p {
+            margin-bottom: 12px;
+        }
+
+        .annotation-tooltip-content ul,
+        .annotation-tooltip-content ol {
+            margin-bottom: 12px;
+            padding-left: 20px;
+        }
+
+        .annotation-tooltip-content li {
+            margin-bottom: 6px;
+        }
+
+        .annotation-tooltip-content strong {
+            color: #262626;
+            font-weight: 600;
+        }
+
+        .annotation-tooltip-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .annotation-tooltip-content th,
+        .annotation-tooltip-content td {
+            border: 1px solid #e8e8e8;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .annotation-tooltip-content th {
+            background: #fafafa;
+            font-weight: 500;
+            color: #262626;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .status-dot.success {
+            background: #52c41a;
+        }
+
+        .status-dot.warning {
+            background: #faad14;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        
+        <!-- 全局模块切换Tab -->
+        <div class="module-nav-bar">
+            <button class="module-nav-btn active" data-module="chat">会话记录查询</button>
+            <div style="position:relative;display:inline-block;"><span class="annotation-badge" data-requirement="6">6</span><button class="module-nav-btn" data-module="sensitive">敏感词管理</button></div>
+        </div>
+        
+        <!-- ==================== 会话记录查询模块 ==================== -->
+        <div class="chat-archive-module active" id="chat-archive-module">
+            <!-- 顶部检索方式Tab -->
+            <div class="search-type-bar">
+                <span class="annotation-badge" data-requirement="1">1</span>
+                <button class="search-type-btn active" data-type="employee">员工检索</button>
+                <button class="search-type-btn" data-type="customer">客户检索</button>
+                <button class="search-type-btn" data-type="group">群聊检索</button>
+                <button class="search-type-btn" data-type="keyword">关键字检索</button>
+            </div>
+
+            <!-- 主内容区 - 四栏布局 -->
+            <div class="main-content">
+                <!-- 左侧检索面板 -->
+                <aside class="left-panel panel">
+                    <span class="annotation-badge" data-requirement="2">2</span>
+                    <div class="panel-section">
+                        <!-- 下拉选择框 -->
+                        <div class="select-wrapper">
+                            <select class="custom-select">
+                                <option value="">请选择</option>
+                                <option value="dept1">商业管理事业部</option>
+                                <option value="dept2">市场营销部</option>
+                                <option value="dept3">客户服务部</option>
+                            </select>
+                        </div>
+                        <!-- 搜索输入框 -->
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" placeholder="请输入姓名或手机号">
+                        </div>
+                    </div>
+                    <!-- 人员列表 -->
+                    <div class="panel-section">
+                        <div class="person-list">
+                            <div class="person-item">
+                                <div class="person-avatar">○</div>
+                                <div class="person-info">
+                                    <div class="person-name">张三</div>
+                                    <div class="person-account">zhangsan</div>
+                                </div>
+                            </div>
+                            <div class="person-item">
+                                <div class="person-avatar">○</div>
+                                <div class="person-info">
+                                    <div class="person-name">李四</div>
+                                    <div class="person-account">lisi</div>
+                                </div>
+                            </div>
+                            <div class="person-item">
+                                <div class="person-avatar">○</div>
+                                <div class="person-info">
+                                    <div class="person-name">王五</div>
+                                    <div class="person-account">wangwu</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- 中间联系人列表 -->
+                <div class="middle-panel panel">
+                    <span class="annotation-badge" data-requirement="3">3</span>
+                    <!-- 二级Tab -->
+                    <div class="sub-tabs">
+                        <div class="sub-tab active">客户</div>
+                        <div class="sub-tab">同事</div>
+                        <div class="sub-tab">群聊</div>
+                    </div>
+                    <!-- 搜索框 -->
+                    <div class="panel-section" style="padding-top: 0;">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" class="search-input" placeholder="请输入客户昵称">
+                        </div>
+                    </div>
+                    <!-- 联系人列表 -->
+                    <div class="contact-list">
+                        <div class="contact-item">
+                            <div class="contact-avatar">○</div>
+                            <div class="contact-info">
+                                <div class="contact-name">王五</div>
+                                <div class="contact-date">2026-03-22</div>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <div class="contact-avatar">○</div>
+                            <div class="contact-info">
+                                <div class="contact-name">赵六</div>
+                                <div class="contact-date">2026-03-22</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧聊天内容 -->
+                <div class="right-panel panel">
+                    <!-- 聊天工具栏 -->
+                    <div class="chat-toolbar">
+                        <span class="annotation-badge" data-requirement="4">4</span>
+                        <div class="toolbar-left">
+                            <button class="toolbar-btn">上一页</button>
+                            <button class="toolbar-btn">下一页</button>
+                        </div>
+                        <div class="toolbar-right">
+                            <div class="keyword-search">
+                                <span class="keyword-icon">🔍</span>
+                                <input type="text" class="keyword-input" placeholder="请输入关键字">
+                            </div>
+                            <button class="export-btn">导出</button>
+                        </div>
+                    </div>
+                    <!-- 聊天消息区域 -->
+                    <div class="chat-messages">
+                        <span class="annotation-badge" data-requirement="5">5</span>
+                        <!-- 对方消息 - 左对齐 -->
+                        <div class="message received">
+                            <div class="message-header">
+                                <span class="message-sender">王五</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">您好，我想咨询一下吾悦广场的最新活动信息。</div>
+                        </div>
+
+                        <!-- 己方消息 - 右对齐 -->
+                        <div class="message sent">
+                            <div class="message-header">
+                                <span class="message-sender">张三</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">您好！很高兴为您服务。我们本周六有会员专享折扣活动，全场商品8折起。</div>
+                        </div>
+
+                        <!-- 对方消息 -->
+                        <div class="message received">
+                            <div class="message-header">
+                                <span class="message-sender">王五</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">太好了！请问活动时间是几点到几点呢？</div>
+                        </div>
+
+                        <!-- 图片消息 -->
+                        <div class="message received">
+                            <div class="message-header">
+                                <span class="message-sender">王五</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-image">
+                                <div class="image-placeholder"><span>图片</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 己方消息 -->
+                        <div class="message sent">
+                            <div class="message-header">
+                                <span class="message-sender">张三</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">活动时间是本周六上午10点至晚上10点，期待您的光临！</div>
+                        </div>
+
+                        <!-- 对方消息 -->
+                        <div class="message received">
+                            <div class="message-header">
+                                <span class="message-sender">王五</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">好的，谢谢您的介绍，我会准时参加活动的。</div>
+                        </div>
+
+                        <!-- 己方消息 -->
+                        <div class="message sent">
+                            <div class="message-header">
+                                <span class="message-sender">张三</span>
+                                <span class="message-time">2022-04-03 23:23:23</span>
+                            </div>
+                            <div class="message-bubble">不客气，届时请到服务台领取会员专属礼品，期待您的光临！</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 敏感词管理模块 ==================== -->
+        <div class="sensitive-word-module" id="sensitive-word-module">
+            <!-- Tab导航 -->
+            <div class="module-tabs">
+                <div class="module-tab active" data-sub="config">敏感词配置</div>
+                <div class="module-tab" data-sub="record">拦截记录</div>
+            </div>
+
+            <!-- 敏感词配置内容 -->
+            <div class="sub-content active" id="config-content">
+                <div class="config-content">
+                    <!-- 筛选区域 -->
+                    <div class="filter-section">
+                        <span class="annotation-badge" data-requirement="7">7</span>
+                        <div class="filter-row">
+                            <div class="filter-item">
+                                <label class="filter-label">规则名称</label>
+                                <input type="text" class="filter-input" placeholder="请输入规则名称">
+                            </div>
+                            <div class="filter-item">
+                                <label class="filter-label">敏感词</label>
+                                <div class="date-range">
+                                    <input type="text" class="date-input" placeholder="开始日期">
+                                    <span class="date-separator">→</span>
+                                    <input type="text" class="date-input" placeholder="结束日期">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="filter-row">
+                            <div class="filter-item">
+                                <label class="filter-label">使用范围</label>
+                                <select class="filter-select">
+                                    <option value="">请选择</option>
+                                    <option value="all">全公司</option>
+                                    <option value="commercial">商业管理事业部</option>
+                                    <option value="marketing">市场营销部</option>
+                                    <option value="customer">客户服务部</option>
+                                </select>
+                            </div>
+                            <div class="filter-item">
+                                <label class="filter-label">拦截方式</label>
+                                <select class="filter-select">
+                                    <option value="">请选择</option>
+                                    <option value="warn">仅警告</option>
+                                    <option value="block">仅拦截</option>
+                                    <option value="warn-block">警告并拦截</option>
+                                </select>
+                            </div>
+                            <div class="filter-actions">
+                                <button class="btn btn-primary">
+                                    <span>🔍</span> 查询
+                                </button>
+                                <button class="btn btn-default">
+                                    <span>↻</span> 重置
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 操作栏 -->
+                    <div class="action-bar">
+                        <button class="btn btn-success">+ 新增规则</button>
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-container">
+                        <span class="annotation-badge" data-requirement="8">8</span>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" class="table-checkbox"></th>
+                                    <th>规则名称</th>
+                                    <th>敏感词</th>
+                                    <th>使用范围</th>
+                                    <th>拦截方式</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>文明敏感词</td>
+                                    <td>xx,xxxx,xxx,xx,xxx......</td>
+                                    <td>商业管理事业部</td>
+                                    <td>警告并拦截</td>
+                                    <td><span class="tag tag-success">启用</span></td>
+                                    <td>
+                                        <span class="action-link">编辑</span>
+                                        <span class="action-link delete">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>竞品词汇</td>
+                                    <td>竞品A,竞品B,竞品C......</td>
+                                    <td>全公司</td>
+                                    <td>仅警告</td>
+                                    <td><span class="tag tag-success">启用</span></td>
+                                    <td>
+                                        <span class="action-link">编辑</span>
+                                        <span class="action-link delete">删除</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>敏感信息保护</td>
+                                    <td>身份证号,银行卡号,密码......</td>
+                                    <td>客户服务部</td>
+                                    <td>警告并拦截</td>
+                                    <td><span class="tag tag-warning">禁用</span></td>
+                                    <td>
+                                        <span class="action-link">编辑</span>
+                                        <span class="action-link delete">删除</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-wrapper">
+                        <div class="pagination">
+                            <div class="page-item disabled">&lt;</div>
+                            <div class="page-item active">1</div>
+                            <div class="page-item">2</div>
+                            <div class="page-item">3</div>
+                            <div class="page-item">4</div>
+                            <div class="page-item">5</div>
+                            <div class="page-item">...</div>
+                            <div class="page-item">50</div>
+                            <div class="page-item">&gt;</div>
+                        </div>
+                        <select class="page-size-select">
+                            <option value="10">10条/页</option>
+                            <option value="20">20条/页</option>
+                            <option value="50">50条/页</option>
+                            <option value="100">100条/页</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 拦截记录内容 -->
+            <div class="sub-content" id="record-content">
+                <div class="record-content">
+                    <!-- 筛选区域 -->
+                    <div class="filter-section">
+                        <span class="annotation-badge" data-requirement="9">9</span>
+                        <div class="filter-row">
+                            <div class="filter-item">
+                                <label class="filter-label">敏感词</label>
+                                <input type="text" class="filter-input" placeholder="请输入敏感词" style="width: 200px;">
+                            </div>
+                            <div class="date-presets">
+                                <button class="date-preset active">昨日</button>
+                                <button class="date-preset">7日</button>
+                                <button class="date-preset">30日</button>
+                                <button class="date-preset">半年</button>
+                                <button class="date-preset">1年</button>
+                                <button class="date-preset">自定义</button>
+                            </div>
+                            <div class="date-range">
+                                <input type="text" class="date-input" placeholder="开始日期">
+                                <span class="date-separator">→</span>
+                                <input type="text" class="date-input" placeholder="结束日期">
+                            </div>
+                        </div>
+                        <div class="filter-row">
+                            <div class="filter-actions" style="margin-left: auto;">
+                                <button class="btn btn-primary">
+                                    <span>🔍</span> 查询
+                                </button>
+                                <button class="btn btn-default">
+                                    <span>↻</span> 导出
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 统计信息 -->
+                    <div class="stats-bar">
+                        <span class="annotation-badge" data-requirement="10">10</span>
+                        共拦截消息 <strong>128</strong> 条
+                    </div>
+
+                    <!-- 表格 -->
+                    <div class="table-container">
+                        <span class="annotation-badge" data-requirement="11">11</span>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;"><input type="checkbox" class="table-checkbox"></th>
+                                    <th>敏感词</th>
+                                    <th>所属规则</th>
+                                    <th>发送人</th>
+                                    <th>部门</th>
+                                    <th>消息来源</th>
+                                    <th>发送时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>xxx</td>
+                                    <td>文明敏感词</td>
+                                    <td>张三</td>
+                                    <td>测试吾悦广场</td>
+                                    <td>群发消息</td>
+                                    <td>2026-01-23 12:23:32</td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>竞品A</td>
+                                    <td>竞品词汇</td>
+                                    <td>李四</td>
+                                    <td>市场营销部</td>
+                                    <td>单聊</td>
+                                    <td>2026-01-23 11:15:28</td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>xxxx</td>
+                                    <td>文明敏感词</td>
+                                    <td>王五</td>
+                                    <td>客户服务部</td>
+                                    <td>群聊</td>
+                                    <td>2026-01-23 10:42:15</td>
+                                </tr>
+                                <tr>
+                                    <td><input type="checkbox" class="table-checkbox"></td>
+                                    <td>身份证号</td>
+                                    <td>敏感信息保护</td>
+                                    <td>赵六</td>
+                                    <td>商业管理事业部</td>
+                                    <td>单聊</td>
+                                    <td>2026-01-23 09:30:00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- 分页 -->
+                    <div class="pagination-wrapper">
+                        <div class="pagination">
+                            <div class="page-item disabled">&lt;</div>
+                            <div class="page-item active">1</div>
+                            <div class="page-item">2</div>
+                            <div class="page-item">3</div>
+                            <div class="page-item">4</div>
+                            <div class="page-item">5</div>
+                            <div class="page-item">...</div>
+                            <div class="page-item">50</div>
+                            <div class="page-item">&gt;</div>
+                        </div>
+                        <select class="page-size-select">
+                            <option value="10">10条/页</option>
+                            <option value="20">20条/页</option>
+                            <option value="50">50条/页</option>
+                            <option value="100">100条/页</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局模块切换（会话记录查询/敏感词管理）
+        const moduleNavBtns = document.querySelectorAll('.module-nav-btn');
+        const chatArchiveModule = document.getElementById('chat-archive-module');
+        const sensitiveWordModule = document.getElementById('sensitive-word-module');
+
+        moduleNavBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                moduleNavBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const module = btn.dataset.module;
+                if (module === 'chat') {
+                    chatArchiveModule.classList.add('active');
+                    sensitiveWordModule.classList.remove('active');
+                } else {
+                    chatArchiveModule.classList.remove('active');
+                    sensitiveWordModule.classList.add('active');
+                }
+            });
+        });
+
+        // 检索方式切换（员工/客户/群聊/关键字）
+        const searchTypeBtns = document.querySelectorAll('.search-type-btn');
+        searchTypeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                searchTypeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // 敏感词管理子Tab切换
+        const moduleTabs = document.querySelectorAll('.module-tab');
+        const configContent = document.getElementById('config-content');
+        const recordContent = document.getElementById('record-content');
+
+        moduleTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                moduleTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+
+                const sub = tab.dataset.sub;
+                if (sub === 'config') {
+                    configContent.classList.add('active');
+                    recordContent.classList.remove('active');
+                } else {
+                    configContent.classList.remove('active');
+                    recordContent.classList.add('active');
+                }
+            });
+        });
+
+        // 二级Tab切换（客户/同事/群聊）
+        const subTabs = document.querySelectorAll('.sub-tab');
+        subTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                subTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+            });
+        });
+
+        // 日期预设切换
+        const datePresets = document.querySelectorAll('.date-preset');
+        datePresets.forEach(preset => {
+            preset.addEventListener('click', () => {
+                datePresets.forEach(p => p.classList.remove('active'));
+                preset.classList.add('active');
+            });
+        });
+
+        // 分页点击
+        const pageItems = document.querySelectorAll('.page-item');
+        pageItems.forEach(item => {
+            item.addEventListener('click', () => {
+                if (!item.classList.contains('disabled')) {
+                    const parent = item.closest('.pagination');
+                    parent.querySelectorAll('.page-item').forEach(p => p.classList.remove('active'));
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // 人员列表点击
+        const personItems = document.querySelectorAll('.person-item');
+        personItems.forEach(item => {
+            item.addEventListener('click', () => {
+                personItems.forEach(i => i.style.background = '');
+                item.style.background = '#fafafa';
+            });
+        });
+
+        // 联系人列表点击
+        const contactItems = document.querySelectorAll('.contact-item');
+        contactItems.forEach(item => {
+            item.addEventListener('click', () => {
+                contactItems.forEach(i => i.style.background = '');
+                item.style.background = '#fafafa';
+            });
+        });
+    </script>
+
+    <div id="tooltip-container"></div>
+
+    <script>
+    // 需求数据
+    const requirements = {
+        1: {
+            title: '检索方式Tab',
+            content: `
+                <p><strong>需求描述：</strong>提供多维度的检索方式切换，支持按不同维度查询企业微信会话记录。</p>
+                <p><strong>Tab列表：</strong></p>
+                <table>
+                    <tr><th>Tab名称</th><th>说明</th><th>适用场景</th></tr>
+                    <tr><td>员工检索</td><td>按员工维度查询其所有会话</td><td>审计特定员工的工作沟通</td></tr>
+                    <tr><td>客户检索</td><td>按客户维度查询跨员工会话</td><td>追踪客户全生命周期沟通</td></tr>
+                    <tr><td>群聊检索</td><td>按群聊维度查询群内消息</td><td>监控群聊合规性</td></tr>
+                    <tr><td>关键字检索</td><td>按关键词搜索全量消息</td><td>风险内容排查</td></tr>
+                </table>
+                <p><strong>交互逻辑：</strong></p>
+                <ul>
+                    <li>点击Tab切换检索方式</li>
+                    <li>切换后左侧检索面板和中间联系人列表需同步刷新</li>
+                    <li>当前选中Tab高亮显示（背景#f5f5f5）</li>
+                </ul>
+            `
+        },
+        2: {
+            title: '左侧检索面板',
+            content: `
+                <p><strong>需求描述：</strong>展示检索条件和员工列表，支持按部门筛选和关键词搜索。</p>
+                <p><strong>筛选条件：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段类型</th><th>是否必填</th><th>说明</th></tr>
+                    <tr><td>部门选择</td><td>下拉选择</td><td>否</td><td>选项：商业管理事业部、市场营销部、客户服务部</td></tr>
+                    <tr><td>搜索关键词</td><td>文本输入</td><td>否</td><td>支持姓名/手机号模糊搜索员工</td></tr>
+                </table>
+                <p><strong>员工列表字段：</strong></p>
+                <table>
+                    <tr><th>展示字段</th><th>字段说明</th><th>数据来源</th></tr>
+                    <tr><td>头像</td><td>员工头像占位符</td><td>企业微信头像URL</td></tr>
+                    <tr><td>姓名</td><td>员工中文姓名</td><td>企业微信用户姓名</td></tr>
+                    <tr><td>账号</td><td>员工拼音/英文名</td><td>企业微信用户账号</td></tr>
+                </table>
+                <p><strong>交互逻辑：</strong></p>
+                <ul>
+                    <li>单选模式，选中后触发中间面板刷新</li>
+                    <li>支持点击切换选中状态</li>
+                    <li>选中项背景变为#fafafa</li>
+                </ul>
+            `
+        },
+        3: {
+            title: '中间联系人列表',
+            content: `
+                <p><strong>需求描述：</strong>展示联系人/会话列表，支持按客户、同事、群聊分类查看。</p>
+                <p><strong>二级Tab：</strong></p>
+                <table>
+                    <tr><th>Tab名称</th><th>说明</th></tr>
+                    <tr><td>客户</td><td>显示该员工的所有外部客户联系人</td></tr>
+                    <tr><td>同事</td><td>显示该员工的所有内部同事联系人</td></tr>
+                    <tr><td>群聊</td><td>显示该员工参与的所有群聊</td></tr>
+                </table>
+                <p><strong>筛选条件：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段类型</th><th>是否必填</th><th>说明</th></tr>
+                    <tr><td>客户昵称</td><td>文本输入</td><td>否</td><td>支持客户昵称模糊搜索</td></tr>
+                </table>
+                <p><strong>联系人列表字段：</strong></p>
+                <table>
+                    <tr><th>展示字段</th><th>字段说明</th><th>数据来源</th></tr>
+                    <tr><td>头像</td><td>联系人头像占位符</td><td>企业微信头像URL</td></tr>
+                    <tr><td>姓名/群名</td><td>联系人或群聊名称</td><td>企业微信通讯录</td></tr>
+                    <tr><td>最后会话时间</td><td>最近一次消息时间</td><td>消息记录表msg_time</td></tr>
+                </table>
+                <p><strong>交互逻辑：</strong></p>
+                <ul>
+                    <li>单选模式，选中后触发右侧聊天内容刷新</li>
+                    <li>按最后会话时间倒序排列</li>
+                    <li>选中项背景变为#fafafa</li>
+                </ul>
+            `
+        },
+        4: {
+            title: '聊天工具栏',
+            content: `
+                <p><strong>需求描述：</strong>提供聊天内容的操作工具，包括翻页、搜索和导出功能。</p>
+                <p><strong>功能列表：</strong></p>
+                <table>
+                    <tr><th>功能</th><th>说明</th></tr>
+                    <tr><td>上一页</td><td>查看更早的历史消息</td></tr>
+                    <tr><td>下一页</td><td>查看更新的历史消息</td></tr>
+                    <tr><td>关键字搜索</td><td>在当前会话中搜索特定关键词</td></tr>
+                    <tr><td>导出</td><td>导出当前会话记录为Excel/PDF</td></tr>
+                </table>
+                <p><strong>交互逻辑：</strong></p>
+                <ul>
+                    <li>翻页按钮点击后加载对应页码的聊天记录</li>
+                    <li>关键字搜索支持实时搜索或回车触发</li>
+                    <li>导出按钮点击后弹出导出选项或开始下载</li>
+                </ul>
+            `
+        },
+        5: {
+            title: '消息展示区',
+            content: `
+                <p><strong>需求描述：</strong>展示聊天记录详情，支持多种消息类型的展示。</p>
+                <p><strong>消息字段：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段说明</th><th>数据来源</th></tr>
+                    <tr><td>发送者</td><td>消息发送人姓名</td><td>消息记录表sender_name</td></tr>
+                    <tr><td>发送时间</td><td>消息发送时间戳</td><td>消息记录表msg_time，格式：YYYY-MM-DD HH:mm:ss</td></tr>
+                    <tr><td>消息内容</td><td>消息文本/图片/文件等</td><td>消息记录表content</td></tr>
+                    <tr><td>消息类型</td><td>文本/图片/语音/文件/链接等</td><td>消息记录表msg_type</td></tr>
+                </table>
+                <p><strong>消息类型说明：</strong></p>
+                <table>
+                    <tr><th>消息类型</th><th>展示方式</th></tr>
+                    <tr><td>文本消息</td><td>灰色矩形气泡展示文本内容</td></tr>
+                    <tr><td>图片消息</td><td>显示图片缩略图，点击可放大</td></tr>
+                    <tr><td>语音消息</td><td>显示语音时长，支持播放</td></tr>
+                    <tr><td>文件消息</td><td>显示文件名和大小，支持下载</td></tr>
+                    <tr><td>链接消息</td><td>显示链接标题和摘要</td></tr>
+                    <tr><td>笔记</td><td>显示笔记标题和摘要</td></tr>
+                    <tr><td>其他</td><td>除上述类型之外的消息</td></tr>
+                </table>
+                <p><strong>布局规则：</strong></p>
+                <ul>
+                    <li>对方消息：左对齐，发送者名称在左</li>
+                    <li>己方消息：右对齐，发送者名称在右</li>
+                    <li>消息气泡：统一灰色背景（#f5f5f5），矩形无圆角</li>
+                </ul>
+            `
+        },
+        6: {
+            title: '全局模块切换Tab',
+            content: `
+                <p><strong>需求描述：</strong>提供系统功能模块的切换入口，支持会话记录查询和敏感词管理两大模块。</p>
+                <p><strong>模块列表：</strong></p>
+                <table>
+                    <tr><th>模块名称</th><th>说明</th></tr>
+                    <tr><td>会话记录查询</td><td>查询企业微信会话记录，用于合规审计、服务质量监控</td></tr>
+                    <tr><td>敏感词管理</td><td>管理敏感词规则和查看拦截记录</td></tr>
+                </table>
+                <p><strong>交互逻辑：</strong></p>
+                <ul>
+                    <li>点击Tab切换显示对应模块内容</li>
+                    <li>当前选中Tab底部显示蓝色下划线（#1890ff）</li>
+                    <li>切换时页面内容平滑过渡</li>
+                </ul>
+            `
+        },
+        7: {
+            title: '敏感词配置-筛选条件',
+            content: `
+                <p><strong>需求描述：</strong>提供敏感词规则的筛选查询功能，支持多维度筛选。</p>
+                <p><strong>筛选字段：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段类型</th><th>是否必填</th><th>说明</th></tr>
+                    <tr><td>规则名称</td><td>文本输入</td><td>否</td><td>支持规则名称模糊搜索</td></tr>
+                    <tr><td>创建时间</td><td>日期范围</td><td>否</td><td>按规则创建时间筛选，格式：YYYY-MM-DD</td></tr>
+                    <tr><td>使用范围</td><td>下拉选择</td><td>否</td><td>选项：全公司、商业管理事业部、市场营销部、客户服务部</td></tr>
+                    <tr><td>拦截方式</td><td>下拉选择</td><td>否</td><td>选项：仅警告、仅拦截、警告并拦截</td></tr>
+                </table>
+                <p><strong>操作按钮：</strong></p>
+                <table>
+                    <tr><th>按钮</th><th>功能说明</th></tr>
+                    <tr><td>查询</td><td>根据筛选条件查询敏感词规则列表</td></tr>
+                    <tr><td>重置</td><td>清空所有筛选条件，恢复默认状态</td></tr>
+                </table>
+            `
+        },
+        8: {
+            title: '敏感词配置-数据表格',
+            content: `
+                <p><strong>需求描述：</strong>展示敏感词规则列表，支持查看、编辑、删除操作。</p>
+                <p><strong>表头字段：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段说明</th><th>排序支持</th></tr>
+                    <tr><td>复选框</td><td>批量操作选择</td><td>-</td></tr>
+                    <tr><td>规则名称</td><td>敏感词规则名称</td><td>支持</td></tr>
+                    <tr><td>敏感词</td><td>配置的敏感词内容（脱敏展示）</td><td>-</td></tr>
+                    <tr><td>使用范围</td><td>规则生效的部门范围</td><td>支持</td></tr>
+                    <tr><td>拦截方式</td><td>触发后的处理方式</td><td>支持</td></tr>
+                    <tr><td>状态</td><td>规则启用/禁用状态</td><td>支持</td></tr>
+                    <tr><td>操作</td><td>编辑/删除操作按钮</td><td>-</td></tr>
+                </table>
+                <p><strong>字段详情：</strong></p>
+                <ul>
+                    <li><strong>规则名称：</strong>2-50字符，全局唯一</li>
+                    <li><strong>敏感词：</strong>文本数组，多个词以逗号分隔，脱敏展示</li>
+                    <li><strong>使用范围：</strong>全公司或指定部门</li>
+                    <li><strong>拦截方式：</strong>仅警告/仅拦截/警告并拦截</li>
+                    <li><strong>状态：</strong><span class="status-dot success"></span>启用（绿色）、<span class="status-dot warning"></span>禁用（灰色）</li>
+                    <li><strong>操作：</strong>编辑（打开编辑弹窗）、删除（需二次确认）</li>
+                </ul>
+                <p><strong>操作栏：</strong></p>
+                <ul>
+                    <li>新增规则按钮：打开新增敏感词规则弹窗/页面</li>
+                </ul>
+            `
+        },
+        9: {
+            title: '拦截记录-筛选条件',
+            content: `
+                <p><strong>需求描述：</strong>提供拦截记录的筛选查询功能，支持按敏感词和时间范围筛选。</p>
+                <p><strong>筛选字段：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段类型</th><th>是否必填</th><th>说明</th></tr>
+                    <tr><td>敏感词</td><td>文本输入</td><td>否</td><td>支持敏感词内容模糊搜索</td></tr>
+                    <tr><td>时间范围</td><td>快捷选择</td><td>否</td><td>选项：昨日、7日、30日、半年、1年、自定义</td></tr>
+                    <tr><td>自定义时间</td><td>日期范围</td><td>否</td><td>当选择"自定义"时生效，格式：YYYY-MM-DD</td></tr>
+                </table>
+                <p><strong>操作按钮：</strong></p>
+                <table>
+                    <tr><th>按钮</th><th>功能说明</th></tr>
+                    <tr><td>查询</td><td>根据筛选条件查询拦截记录</td></tr>
+                    <tr><td>导出</td><td>导出拦截记录为Excel，支持批量导出</td></tr>
+                </table>
+            `
+        },
+        10: {
+            title: '拦截记录-统计信息',
+            content: `
+                <p><strong>需求描述：</strong>展示当前筛选条件下的拦截统计数据。</p>
+                <p><strong>统计指标：</strong></p>
+                <table>
+                    <tr><th>指标名称</th><th>说明</th><th>示例</th></tr>
+                    <tr><td>共拦截消息</td><td>显示符合条件的拦截记录总数</td><td>共拦截消息 <strong style="color: #1890ff;">128</strong> 条</td></tr>
+                </table>
+                <p><strong>展示样式：</strong></p>
+                <ul>
+                    <li>普通文字使用默认颜色（#000）</li>
+                    <li>数字使用主色调高亮（#1890ff），字号16px加粗</li>
+                </ul>
+            `
+        },
+        11: {
+            title: '拦截记录-数据表格',
+            content: `
+                <p><strong>需求描述：</strong>展示敏感词拦截记录列表，用于风险追溯和合规审计。</p>
+                <p><strong>表头字段：</strong></p>
+                <table>
+                    <tr><th>字段名称</th><th>字段说明</th><th>排序支持</th></tr>
+                    <tr><td>复选框</td><td>批量操作选择</td><td>-</td></tr>
+                    <tr><td>敏感词</td><td>触发拦截的具体敏感词</td><td>-</td></tr>
+                    <tr><td>所属规则</td><td>命中的敏感词规则名称</td><td>支持</td></tr>
+                    <tr><td>发送人</td><td>消息发送人姓名</td><td>支持</td></tr>
+                    <tr><td>部门</td><td>发送人所属部门</td><td>支持</td></tr>
+                    <tr><td>消息来源</td><td>消息类型（单聊/群聊/群发）</td><td>支持</td></tr>
+                    <tr><td>发送时间</td><td>消息发送时间</td><td>支持</td></tr>
+                </table>
+                <p><strong>字段详情：</strong></p>
+                <ul>
+                    <li><strong>敏感词：</strong>实际触发拦截的敏感词内容</li>
+                    <li><strong>所属规则：</strong>该敏感词所属的敏感词规则名称</li>
+                    <li><strong>发送人：</strong>触发敏感词的消息发送人</li>
+                    <li><strong>部门：</strong>发送人所属部门</li>
+                    <li><strong>消息来源：</strong>单聊/群聊/群发消息</li>
+                    <li><strong>发送时间：</strong>格式YYYY-MM-DD HH:mm:ss</li>
+                </ul>
+                <p><strong>数据保留策略：</strong></p>
+                <ul>
+                    <li>拦截记录默认保留1年</li>
+                    <li>超期数据自动归档，支持从归档库查询</li>
+                    <li>重要拦截记录可标记为永久保留</li>
+                </ul>
+            `
+        }
+    };
+
+    // 创建浮窗
+    function createTooltip(id, data) {
+        const tooltip = document.createElement('div');
+        tooltip.className = 'annotation-tooltip';
+        tooltip.id = 'tooltip-' + id;
+        tooltip.innerHTML = '<div class="annotation-tooltip-header"><div class="annotation-tooltip-title"><span class="annotation-tooltip-badge">' + id + '</span><span>需求描述：【' + data.title + '】</span></div><div class="annotation-tooltip-close" onclick="closeTooltip(' + id + ')">\u00d7</div></div><div class="annotation-tooltip-content">' + data.content + '</div>';
+        var header = tooltip.querySelector('.annotation-tooltip-header');
+        var isDragging = false;
+        var xOffset = 0, yOffset = 0, initialX = 0, initialY = 0;
+        header.addEventListener('mousedown', function(e) {
+            initialX = e.clientX - xOffset;
+            initialY = e.clientY - yOffset;
+            isDragging = true;
+        });
+        document.addEventListener('mousemove', function(e) {
+            if (isDragging) {
+                e.preventDefault();
+                xOffset = e.clientX - initialX;
+                yOffset = e.clientY - initialY;
+                tooltip.style.transform = 'translate(' + xOffset + 'px, ' + yOffset + 'px)';
+            }
+        });
+        document.addEventListener('mouseup', function() { isDragging = false; });
+        tooltip.addEventListener('click', function(e) { e.stopPropagation(); });
+        return tooltip;
+    }
+
+    function openTooltip(id, badgeElement) {
+        closeTooltip(id);
+        var data = requirements[id];
+        if (!data) return;
+        var tooltip = createTooltip(id, data);
+        document.getElementById('tooltip-container').appendChild(tooltip);
+        var badgeRect = badgeElement.getBoundingClientRect();
+        var left = badgeRect.left + 20;
+        var top = badgeRect.top + 20;
+        if (left + 450 > window.innerWidth) { left = badgeRect.left - 450 - 8; }
+        if (top + 400 > window.innerHeight) { top = badgeRect.top - 400 - 8; }
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+        tooltip.classList.add('active');
+    }
+
+    function closeTooltip(id) {
+        var tooltip = document.getElementById('tooltip-' + id);
+        if (tooltip) { tooltip.remove(); }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.annotation-badge').forEach(function(badge) {
+            badge.addEventListener('mouseenter', function() {
+                var id = this.getAttribute('data-requirement');
+                openTooltip(id, this);
+            });
+        });
+    });
+    </script>
+</body>
+</html>
